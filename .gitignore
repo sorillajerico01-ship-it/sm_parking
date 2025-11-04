@@ -1,0 +1,39 @@
+# PHP
+vendor/
+composer.lock
+*.log
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# XAMPP / Local development
+xampp/
+htdocs/
+
+# Database
+*.sql.backup
+*.sql.bak
+
+# Temporary files
+*.tmp
+*.temp
+*.cache
+
+# OS files
+Thumbs.db
+desktop.ini
+
+# Sensitive data
+config/local.php
+config/production.php
+

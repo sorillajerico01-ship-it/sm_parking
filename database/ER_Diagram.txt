@@ -1,0 +1,118 @@
+================================================================================
+SM CITY GENERAL SANTOS PARKING MANAGEMENT SYSTEM
+Entity Relationship Diagram (Text Representation)
+================================================================================
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                            DATABASE: sm_parking_db                       │
+└─────────────────────────────────────────────────────────────────────────┘
+
+
+                           ┌────────────┐
+                           │    USER    │◄───────────┐
+                           │────────────│            │
+                           │ UserID*    │            │
+                           │ Name       │            │
+                           │ Role       │            │
+                           │ ContactInfo│            │
+                           │ CreatedAt  │            │
+                           └────────────┘            │
+                             │                       │
+                             │ 1:N                   │ 1:0..1
+                             │                       │
+                   ┌─────────┴──────────┐           │
+                   │                    │           │
+            ┌──────▼───────┐   ┌────────▼────────┐ │
+            │ ACTIVITYLOG  │   │     ADMIN       │ │
+            │──────────────│   │─────────────────│ │
+            │ LogID*       │   │ AdminID*        │ │
+            │ UserID→FK    │   │ UserID→FK       │ │
+            │ ActivityType │   │ Permissions     │ │
+            │ Description  │   └─────────────────┘ │
+            │ IPAddress    │                       │
+            │ CreatedAt    │───────────────────────┘
+            └──────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+
+┌──────────────┐           ┌──────────────┐        ┌──────────────┐
+│ PARKINGFLOOR │           │ PARKINGZONE  │        │ PARKINGSLOT  │
+│──────────────│           │──────────────│        │──────────────│
+│ FloorID*     │           │ ZoneID*      │        │ SlotID*      │
+│ FloorNumber  │           │ Name         │        │ FloorID→FK   │
+│ Capacity     │           │ Description  │        │ ZoneID→FK    │
+└──────────────┘           └──────────────┘        │ HoursAllowed │
+      │                              │             │ Capacity     │
+      │ 1:N                          │ 1:N         └──────────────┘
+      │                              │                    │
+      └──────────────────────────────┘                    │ 1:N
+                       (Composite)                       │
+                       ┌──────────────┐                  │
+                       │              │                  │
+                       └──────────────┘                  │
+                                                          │
+┌─────────────────────────────────────────────────────────────────────────┐
+
+┌──────────────┐           ┌──────────────┐        ┌──────────────┐
+│   VEHICLE    │           │ TRANSACTION  │        │   PENALTY    │
+│──────────────│           │──────────────│        │──────────────│
+│ VehicleID*   │           │ TransactionID*        │ PenaltyID*   │
+│ LicensePlate │◄──────────│ VehicleID→FK │        │ TransactionID→FK
+│ Owner        │  1:N      │ SlotID→FK    │        │ Amount       │
+│ Model        │           │ EntryTime    │        │ Reason       │
+│ CreatedAt    │           │ ExitTime     │        │ DateIssued   │
+└──────────────┘           │ Status       │        │ Status       │
+                           └──────────────┘        └──────────────┘
+                                                             │
+                                                             │ 1:N
+                                                     ┌───────▼────────┐
+                                                     │    PAYMENT     │
+                                                     │────────────────│
+                                                     │ PaymentID*     │
+                                                     │ PenaltyID→FK   │
+                                                     │ AmountPaid     │
+                                                     │ PaymentDate    │
+                                                     │ PaymentStatus  │
+                                                     └────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+Legend:
+  * = Primary Key
+  → = Foreign Key Relationship
+  FK = Foreign Key
+  1:N = One-to-Many relationship
+  1:0..1 = One-to-Zero-or-One relationship
+└─────────────────────────────────────────────────────────────────────────┘
+
+RELATIONSHIPS SUMMARY:
+───────────────────────
+1. User → Admin (1:0..1) - A user can optionally be an admin
+2. User → ActivityLog (1:N) - A user has many activity logs
+3. Vehicle → Transaction (1:N) - A vehicle has many transactions
+4. ParkingFloor → ParkingSlot (1:N) - A floor has many slots
+5. ParkingZone → ParkingSlot (1:N) - A zone has many slots
+6. ParkingSlot → Transaction (1:N) - A slot has many transactions
+7. Transaction → Penalty (1:N) - A transaction can have many penalties
+8. Penalty → Payment (1:N) - A penalty can have many payments
+
+CARDINALITY:
+────────────
+- One User can have zero or one Admin record
+- One User can have many ActivityLog entries
+- One Vehicle can have many Transactions
+- One ParkingFloor can have many ParkingSlots
+- One ParkingZone can have many ParkingSlots
+- One ParkingSlot can have many Transactions (over time)
+- One Transaction can have many Penalties
+- One Penalty can have many Payments (installments)
+
+CONSTRAINTS:
+────────────
+- All foreign keys have ON DELETE CASCADE
+- Timestamps auto-generate with CURRENT_TIMESTAMP
+- Check constraints on Capacity, Amount, and AmountPaid
+- Unique constraints on LicensePlate and FloorNumber
+- ExitTime must be >= EntryTime (CHECK constraint)
+
+================================================================================
+
